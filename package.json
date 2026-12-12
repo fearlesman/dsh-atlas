@@ -1,6 +1,6 @@
 {
   "name": "dsh-atlas",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Ophel Atlas style session outline and local prompt library for the DeepSeek Harness desktop and web clients.",
   "license": "MIT",
   "author": "fearlesman",
