@@ -66,11 +66,11 @@
       "versions": [
         {
           "version": "0.1.0",
-          "publishTimestamp": 1797052939,
+          "publishTimestamp": 1797053314,
           "source": {
             "type": "git",
             "url": "https://github.com/fearlesman/dsh-atlas",
-            "commit": "9236098a3aafdb7b345219b9ac00bebc90e649d7"
+            "commit": "2f665de7241d9931f735779bd10f51a807b570fa"
           }
         }
       ]
