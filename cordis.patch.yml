@@ -1,0 +1,3 @@
+- insert:
+    - id: atlas
+      name: '@local/dsh-atlas'

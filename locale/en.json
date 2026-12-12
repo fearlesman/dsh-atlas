@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH Atlas",
+    "description": "Adds an Ophel Atlas style right-sidebar panel to the DeepSeek Harness desktop and web clients: a live session outline you can jump from, and a local prompt library with search, tags, {{variable}} placeholders, and one-click insertion. UI only — no model-facing tools, no agent behavior changes, no uploads. After installing, open it with the Atlas button beside the composer or from the right sidebar guide. See the full guide for details.",
+    "detail": "README.md"
+  }
+}

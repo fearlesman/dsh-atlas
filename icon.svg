@@ -1,0 +1,16 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>DSH Atlas</title>
+  <rect x="6.5" y="5.5" width="19" height="25" rx="3.5" stroke="url(#atlas-doc)" stroke-width="1.8" />
+  <path d="M11 12H20M11 16.5H20M11 21H17" stroke="url(#atlas-doc)" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M22.5 21.5L29.5 28.5M29.5 21.5V28.5H22.5" stroke="url(#atlas-arrow)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <defs>
+    <linearGradient id="atlas-doc" x1="7" y1="6" x2="25" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#67C7FE" />
+      <stop offset="1" stop-color="#3F77D8" />
+    </linearGradient>
+    <linearGradient id="atlas-arrow" x1="22" y1="22" x2="30" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#45D9E7" />
+      <stop offset="1" stop-color="#658EFF" />
+    </linearGradient>
+  </defs>
+</svg>

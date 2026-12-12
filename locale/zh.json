@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH Atlas",
+    "description": "为 DeepSeek Harness 桌面端与网页端新增一个 Ophel 风格的右侧栏面板：实时会话大纲（点一下跳到该轮）与本地 Prompt 词库（搜索、标签、{{变量}}、一键插入）。纯界面插件，不新增模型工具、不改变 Agent 行为、不上传数据。安装后点击输入框旁的 Atlas 按钮，或从右侧栏指南打开。完整用法见说明。",
+    "detail": "README.zh.md"
+  }
+}
