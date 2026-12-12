@@ -45,7 +45,7 @@ The plugin is **UI only**: it adds no model-facing tools, changes no agent behav
 
 ```bash
 # inside your DSH profile directory
-pnpm add "git+https://github.com/fearlesman/dsh-atlas.git#<commit>"
+pnpm add "git+https://github.com/fearlesman/dsh-atlas.git#v0.1.0"
 ```
 
 Then enable **DSH Atlas** under **Plugins → Installed**.

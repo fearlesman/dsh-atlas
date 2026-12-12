@@ -45,7 +45,7 @@
 
 ```bash
 # 在你的 DSH profile 目录里执行
-pnpm add "git+https://github.com/fearlesman/dsh-atlas.git#<commit>"
+pnpm add "git+https://github.com/fearlesman/dsh-atlas.git#v0.1.0"
 ```
 
 装完后在 **插件 → 已安装** 里启用 **DSH Atlas**。
