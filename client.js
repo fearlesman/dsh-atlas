@@ -59,6 +59,26 @@ window.__ModuleLoader__.load({
       resetInvalid: '清空无效数据',
       libraryUpdated: '词条已从其他窗口同步。',
       localOnly: '词条保存在当前 DSH 来源的浏览器本地存储中，同源窗口共享；未加密，也不按账号隔离。',
+      settingsTitle: 'Atlas',
+      settingsDescription: 'Atlas 面板的个性化设置，改动会保存到当前 profile。',
+      settingsOutlineLimitTitle: '大纲显示条数',
+      settingsOutlineLimitDescription: '大纲一次渲染多少轮对话。轮次很多时调小可以更流畅。',
+      settingsCollapseModeTitle: '跳转后收起侧栏',
+      settingsCollapseModeDescription: '从大纲跳转到某一轮时，是否把右侧栏收起来。',
+      settingsCollapseFullscreen: '仅全屏时收起',
+      settingsCollapseAlways: '总是收起',
+      settingsCollapseNever: '从不收起',
+      settingsDefaultTabTitle: '面板默认页签',
+      settingsDefaultTabDescription: '打开 Atlas 面板时默认显示哪一页。',
+      settingsDefaultTabOutline: '大纲',
+      settingsDefaultTabPrompts: '词库',
+      settingsShowResponsesTitle: '显示回复摘要',
+      settingsShowResponsesDescription: '在大纲每一轮下方显示 AI 回复的摘要。',
+      settingsOn: '开',
+      settingsOff: '关',
+      settingsSaved: '设置已保存',
+      settingsFailed: '设置保存失败',
+      settingsOpen: 'Atlas 设置',
     };
 
     const en = {
@@ -110,12 +130,67 @@ window.__ModuleLoader__.load({
       resetInvalid: 'Clear invalid data',
       libraryUpdated: 'Prompts updated from another window.',
       localOnly: 'Prompts stay in this DSH origin’s browser local storage, shared by same-origin windows. They are not encrypted or account-scoped.',
+      settingsTitle: 'Atlas',
+      settingsDescription: 'Personalization for the Atlas panel. Changes are saved in the current profile.',
+      settingsOutlineLimitTitle: 'Outline turns shown',
+      settingsOutlineLimitDescription: 'How many turns the outline renders at once. Lower it for very long sessions.',
+      settingsCollapseModeTitle: 'Collapse the sidebar after a jump',
+      settingsCollapseModeDescription: 'Whether jumping to a turn collapses the right sidebar.',
+      settingsCollapseFullscreen: 'Only when fullscreen',
+      settingsCollapseAlways: 'Always collapse',
+      settingsCollapseNever: 'Never collapse',
+      settingsDefaultTabTitle: 'Default panel tab',
+      settingsDefaultTabDescription: 'Which tab the Atlas panel opens on.',
+      settingsDefaultTabOutline: 'Outline',
+      settingsDefaultTabPrompts: 'Prompts',
+      settingsShowResponsesTitle: 'Show reply previews',
+      settingsShowResponsesDescription: 'Show a preview of the assistant reply under each outline entry.',
+      settingsOn: 'On',
+      settingsOff: 'Off',
+      settingsSaved: 'Setting saved',
+      settingsFailed: 'Could not save the setting',
+      settingsOpen: 'Atlas settings',
     };
+
+    // Settings fields mirror the Host schema in index.js; keep both in sync.
+    const SETTINGS_NAMESPACE = 'atlas';
+    const OUTLINE_LIMIT_VALUES = ['25', '50', '100', '200', '500'];
+    const COLLAPSE_MODE_VALUES = ['fullscreen', 'always', 'never'];
+    const DEFAULT_TAB_VALUES = ['outline', 'prompts'];
+    const DEFAULT_OUTLINE_LIMIT = '100';
+    const DEFAULT_COLLAPSE_MODE = 'fullscreen';
+    const DEFAULT_TAB = 'outline';
+
+    /** The live configuration form for this plugin's settings, once the Host applies it. */
+    let atlasSettingsForm = null;
+
+    function readAtlasSetting(field, fallback) {
+      const value = atlasSettingsForm?.getSnapshot()?.value?.[field];
+      return value === undefined || value === null ? fallback : value;
+    }
+
+    function writeAtlasSetting(field, value) {
+      const form = atlasSettingsForm;
+      if (form === null) return Promise.reject(new Error('atlas settings are unavailable'));
+      return form.set(field, value);
+    }
+
+    function useAtlasSetting(field, fallback) {
+      const [value, setValue] = useState(() => readAtlasSetting(field, fallback));
+      useEffect(() => {
+        const form = atlasSettingsForm;
+        if (form === null) return;
+        const update = () => setValue(readAtlasSetting(field, fallback));
+        update();
+        return form.subscribe(update);
+      }, [field, fallback]);
+      return value;
+    }
 
     const css = `
 .dsh-atlas, .dsh-atlas * { box-sizing: border-box; }
 .dsh-atlas {
-  position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0;
+  position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; color-scheme: light dark;
   color: var(--dsw-alias-label-primary);
   background: var(--dsw-alias-bg-layer-1);
   font-family: var(--dsw-font-family); font-size: inherit; line-height: 1.45;
@@ -192,6 +267,33 @@ window.__ModuleLoader__.load({
   border-radius: var(--dsw-radius-md); color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2);
   box-shadow: var(--dsw-elevation-panel); font-size: .92em; transform: translateX(-50%); pointer-events: none;
 }
+.dsh-atlas-title-actions { display: flex; flex: none; align-items: center; gap: 6px; }
+.dsh-atlas-settings-sheet { flex: none; padding: 10px 12px; border-bottom: var(--dsh-hairline-width, .5px) solid var(--dsw-alias-border-l3); background: var(--dsw-alias-bg-layer-2); }
+.dsh-atlas-settings-list { display: flex; flex-direction: column; gap: 12px; }
+.dsh-atlas-pref { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dsh-atlas-pref-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dsh-atlas-pref-title { font-weight: 500; }
+.dsh-atlas-pref-desc { color: var(--dsw-alias-label-secondary); font-size: .92em; }
+.dsh-atlas-select {
+  flex: none; max-width: 180px; padding: 6px 8px; border: var(--dsh-hairline-width, .5px) solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-sm); color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-1);
+  font: inherit; font-size: .92em;
+}
+.dsh-atlas-switch {
+  position: relative; flex: none; width: 20px; height: 10px; margin-top: 5px; padding: 0; border: 0; border-radius: 5px;
+  background: var(--dsw-alias-border-l2); cursor: pointer;
+}
+.dsh-atlas-switch.is-on { background: var(--dsw-alias-state-business-primary); }
+.dsh-atlas-switch-knob {
+  position: absolute; top: 2px; left: 2px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--dsw-alias-bg-layer-1); transition: transform .12s var(--ds-ease-in-out, ease);
+}
+.dsh-atlas-switch.is-on .dsh-atlas-switch-knob { transform: translateX(10px); }
+.dsh-atlas-switch:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; }
+.dsh-atlas-settings-row { display: flex; flex-direction: column; gap: 10px; padding: 4px 0; }
+.dsh-atlas-settings-title { font-size: 1.05em; font-weight: 600; }
+.dsh-atlas-settings-desc { color: var(--dsw-alias-label-secondary); font-size: .92em; }
+.dsh-atlas-settings-status { color: var(--dsw-alias-label-secondary); font-size: .92em; }
 .dsh-atlas-open {
   display: inline-flex; flex: none; align-items: center; gap: 6px; height: 28px; padding: 0 10px; white-space: nowrap;
   border: var(--dsh-hairline-width, .5px) solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-sm);
@@ -345,11 +447,102 @@ window.__ModuleLoader__.load({
       }
     }
 
+    function AtlasGearGlyph({ size = 16 }) {
+      return h('svg', {
+        width: size, height: size, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true,
+        style: { display: 'block', flex: 'none' },
+      },
+        h('path', { d: 'M4 7h9M18 7h2M4 12h3M12 12h8M4 17h7M16 17h4', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }),
+        h('circle', { cx: 15.5, cy: 7, r: 2, stroke: 'currentColor', strokeWidth: 1.6 }),
+        h('circle', { cx: 9.5, cy: 12, r: 2, stroke: 'currentColor', strokeWidth: 1.6 }),
+        h('circle', { cx: 13.5, cy: 17, r: 2, stroke: 'currentColor', strokeWidth: 1.6 }),
+      );
+    }
+
+    function AtlasPreference({ title, description, value, options, onChange }) {
+      return h('div', { className: 'dsh-atlas-pref' },
+        h('div', { className: 'dsh-atlas-pref-text' },
+          h('div', { className: 'dsh-atlas-pref-title' }, title),
+          h('div', { className: 'dsh-atlas-pref-desc' }, description),
+        ),
+        h('select', {
+          className: 'dsh-atlas-select', value, 'aria-label': title,
+          onChange: (event) => onChange(event.target.value),
+        }, options.map((option) => h('option', { key: option.id, value: option.id }, option.label))),
+      );
+    }
+
+    function AtlasSwitchPreference({ title, description, value, onChange }) {
+      return h('div', { className: 'dsh-atlas-pref' },
+        h('div', { className: 'dsh-atlas-pref-text' },
+          h('div', { className: 'dsh-atlas-pref-title' }, title),
+          h('div', { className: 'dsh-atlas-pref-desc' }, description),
+        ),
+        h('button', {
+          type: 'button', role: 'switch', 'aria-checked': value === true ? 'true' : 'false',
+          className: value === true ? 'dsh-atlas-switch is-on' : 'dsh-atlas-switch',
+          onClick: () => onChange(value !== true),
+        }, h('span', { className: 'dsh-atlas-switch-knob' })),
+      );
+    }
+
+    function AtlasSettingsList({ t, onStatus }) {
+      const outlineLimit = useAtlasSetting('outlineLimit', DEFAULT_OUTLINE_LIMIT);
+      const collapseMode = useAtlasSetting('collapseMode', DEFAULT_COLLAPSE_MODE);
+      const defaultTab = useAtlasSetting('defaultTab', DEFAULT_TAB);
+      const showResponses = useAtlasSetting('showResponses', true);
+      const write = (field, value) => {
+        writeAtlasSetting(field, value)
+          .then(() => onStatus(t('settingsSaved')))
+          .catch(() => onStatus(t('settingsFailed')));
+      };
+      return h('div', { className: 'dsh-atlas-settings-list' },
+        h(AtlasPreference, {
+          title: t('settingsOutlineLimitTitle'), description: t('settingsOutlineLimitDescription'),
+          value: outlineLimit, options: OUTLINE_LIMIT_VALUES.map((id) => ({ id, label: id })),
+          onChange: (value) => write('outlineLimit', value),
+        }),
+        h(AtlasPreference, {
+          title: t('settingsCollapseModeTitle'), description: t('settingsCollapseModeDescription'),
+          value: collapseMode,
+          options: [
+            { id: 'fullscreen', label: t('settingsCollapseFullscreen') },
+            { id: 'always', label: t('settingsCollapseAlways') },
+            { id: 'never', label: t('settingsCollapseNever') },
+          ],
+          onChange: (value) => write('collapseMode', value),
+        }),
+        h(AtlasPreference, {
+          title: t('settingsDefaultTabTitle'), description: t('settingsDefaultTabDescription'),
+          value: defaultTab,
+          options: [
+            { id: 'outline', label: t('settingsDefaultTabOutline') },
+            { id: 'prompts', label: t('settingsDefaultTabPrompts') },
+          ],
+          onChange: (value) => write('defaultTab', value),
+        }),
+        h(AtlasSwitchPreference, {
+          title: t('settingsShowResponsesTitle'), description: t('settingsShowResponsesDescription'),
+          value: showResponses === true, onChange: (value) => write('showResponses', value),
+        }),
+      );
+    }
+
+    function AtlasSettingsRow({ t }) {
+      const [status, setStatus] = useState('');
+      return h('div', { className: 'dsh-atlas-settings-row' },
+        h('div', { className: 'dsh-atlas-settings-title' }, t('settingsTitle')),
+        h('div', { className: 'dsh-atlas-settings-desc' }, t('settingsDescription')),
+        h(AtlasSettingsList, { t, onStatus: setStatus }),
+        status === '' ? null : h('div', { className: 'dsh-atlas-settings-status', role: 'status' }, status),
+      );
+    }
+
     function AtlasPanel({ useTabInfo, useOutline, inputActions, sessionId, navigateToTurn, collapseSidebar, t }) {
       const { fullscreen } = useTabInfo();
       const tabId = React.useId();
       const [initialLibrary] = useState(readPromptLibrary);
-      const [tab, setTab] = useState('outline');
+      const [tab, setTab] = useState(() => (readAtlasSetting('defaultTab', DEFAULT_TAB) === 'prompts' ? 'prompts' : 'outline'));
       const [prompts, setPrompts] = useState(initialLibrary.prompts);
       const [storageMode, setStorageMode] = useState(initialLibrary.mode);
       const [query, setQuery] = useState('');
@@ -361,7 +554,18 @@ window.__ModuleLoader__.load({
       const [navigation, setNavigation] = useState({ status: 'idle', entry: null });
       const navigationSeq = useRef(0);
       const deletedIdsRef = useRef(new Set());
-      const [outlineLimit, setOutlineLimit] = useState(100);
+      const [outlineLimit, setOutlineLimit] = useState(() => {
+        const configured = Number(readAtlasSetting('outlineLimit', DEFAULT_OUTLINE_LIMIT));
+        return configured > 0 ? configured : Number(DEFAULT_OUTLINE_LIMIT);
+      });
+      const configuredLimit = useAtlasSetting('outlineLimit', DEFAULT_OUTLINE_LIMIT);
+      const showResponses = useAtlasSetting('showResponses', true);
+      const collapseMode = useAtlasSetting('collapseMode', DEFAULT_COLLAPSE_MODE);
+      const [settingsOpen, setSettingsOpen] = useState(false);
+      useEffect(() => {
+        const configured = Number(configuredLimit);
+        if (configured > 0) setOutlineLimit(configured);
+      }, [configuredLimit]);
       const [promptLimit, setPromptLimit] = useState(50);
       const projected = useOutline();
       const outline = Array.isArray(projected) ? projected : [];
@@ -427,12 +631,13 @@ window.__ModuleLoader__.load({
         setNavigation({ status: 'loading', entry });
         const result = await navigateToTurn(entry);
         if (sequence !== navigationSeq.current) return;
+        const collapse = collapseMode === 'always' || (collapseMode === 'fullscreen' && fullscreen === true);
         if (result?.ok === true) {
           setNavigation({ status: 'idle', entry: null });
           if (result.method === 'rail') {
-            if (fullscreen) collapseSidebar();
+            if (collapse) collapseSidebar();
             setStatus(t('navigationHandoff'));
-          } else if (fullscreen) {
+          } else if (collapse) {
             collapseSidebar();
             setStatus(t('jumpCollapsed'));
           } else {
@@ -441,7 +646,7 @@ window.__ModuleLoader__.load({
           return;
         }
         setNavigation({ status: 'error', entry });
-      }, [navigateToTurn, fullscreen, collapseSidebar, t]);
+      }, [navigateToTurn, fullscreen, collapseSidebar, collapseMode, t]);
 
       const handleTabKeyDown = (event) => {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -629,7 +834,14 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsh-atlas-header' },
           h('div', { className: 'dsh-atlas-title-row' },
             h('div', { className: 'dsh-atlas-title' }, h(AtlasGlyph), h('span', null, t('title'))),
-            fullscreen ? h('button', { type: 'button', className: 'dsh-atlas-mini', onClick: collapseSidebar }, t('viewInChat')) : null,
+            h('div', { className: 'dsh-atlas-title-actions' },
+              h('button', {
+                type: 'button', className: 'dsh-atlas-mini', 'aria-expanded': settingsOpen ? 'true' : 'false',
+                'aria-label': t('settingsOpen'), title: t('settingsOpen'),
+                onClick: () => setSettingsOpen((open) => !open),
+              }, h(AtlasGearGlyph, { size: 14 })),
+              fullscreen ? h('button', { type: 'button', className: 'dsh-atlas-mini', onClick: collapseSidebar }, t('viewInChat')) : null,
+            ),
           ),
           h('div', { className: 'dsh-atlas-tabs', role: 'tablist', onKeyDown: handleTabKeyDown },
             h('button', {
@@ -642,6 +854,9 @@ window.__ModuleLoader__.load({
             }, t('prompts')),
           ),
         ),
+        settingsOpen
+          ? h('div', { className: 'dsh-atlas-settings-sheet' }, h(AtlasSettingsList, { t, onStatus: setStatus }))
+          : null,
         h('div', {
           className: 'dsh-atlas-body', role: 'tabpanel', id: `${tabId}-${tab}-panel`, 'aria-labelledby': `${tabId}-${tab}-tab`,
         },
@@ -667,11 +882,11 @@ window.__ModuleLoader__.load({
                       h('span', { className: 'dsh-atlas-turn' }, `#${entry.turn}`),
                       h('span', { className: 'dsh-atlas-outline-copy' },
                         h('span', { className: 'dsh-atlas-prompt' }, entry.prompt || t('untitledTurn')),
-                        entry.response === '' ? null : h('span', { className: 'dsh-atlas-response' }, entry.response),
+                        entry.response === '' || showResponses !== true ? null : h('span', { className: 'dsh-atlas-response' }, entry.response),
                       ),
                     ))),
                     visibleOutline.length < outline.length
-                      ? h('button', { type: 'button', className: 'dsh-atlas-more', onClick: () => setOutlineLimit((count) => count + 100) }, t('showMore'))
+                      ? h('button', { type: 'button', className: 'dsh-atlas-more', onClick: () => setOutlineLimit((count) => count + (Number(configuredLimit) || Number(DEFAULT_OUTLINE_LIMIT))) }, t('showMore'))
                       : null,
                   ),
             )
@@ -756,10 +971,14 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'sessions', 'uiSession', 'locale', 'sidebarRightTabs', 'sidebarRight'],
+      inject: ['slots', 'sessions', 'uiSession', 'locale', 'sidebarRightTabs', 'sidebarRight', 'configForms'],
       apply(ctx) {
         const t = ctx.locale.bind(NS);
         ctx.effect(() => ctx.locale.register(NS, { zh, en }));
+        atlasSettingsForm = ctx.configForms.get(SETTINGS_NAMESPACE);
+        ctx.effect(() => ctx.configForms.whileServed([SETTINGS_NAMESPACE], () => ctx.slots.inject('settings.general.item', () => ctx.slots.register({
+          name: 'settings.general.item', id: 'atlas', order: 40, locale: NS,
+        }, AtlasSettingsRow))));
         ctx.effect(() => ctx.sidebarRightTabs.register({
           id: ID,
           kind: KIND,

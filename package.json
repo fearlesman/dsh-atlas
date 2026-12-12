@@ -1,6 +1,6 @@
 {
   "name": "dsh-atlas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Ophel Atlas style session outline and local prompt library for the DeepSeek Harness desktop and web clients.",
   "license": "MIT",
   "author": "fearlesman",
@@ -34,6 +34,9 @@
     "README.zh.md",
     "LICENSE"
   ],
+  "dependencies": {
+    "@deepseek-ai/schemastery": "~3.19.0"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -46,6 +49,7 @@
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-conversation",
         "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-sidebar-right"
       ]
     }

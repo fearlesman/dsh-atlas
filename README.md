@@ -25,6 +25,7 @@ The plugin is **UI only**: it adds no model-facing tools, changes no agent behav
 | Cross-window sync | Same-origin windows merge prompt changes instead of overwriting each other |
 | Storage safeguards | Falls back to memory when storage is unavailable and preserves unreadable data instead of overwriting it |
 | Fullscreen aware | On narrow or fullscreen sidebars a jump collapses the sidebar so the chat stays visible |
+| Personalization | Four parameters, adjustable in the panel or on the Settings page, stored in the profile configuration |
 
 ---
 
@@ -76,6 +77,24 @@ Any of these three works:
 3. **A shortcut** — `⌘⌥B` by default (`Ctrl+Alt+B` on Windows and Linux); the web build defaults to `⌘⇧B` (`Ctrl+Shift+B`). Shortcuts are configurable.
 
 The panel has two tabs; the arrow keys switch between them.
+
+---
+
+## Personalization
+
+Four parameters shape the panel. Both entry points edit the same configuration:
+
+- **In the panel** — the gear button in the header opens the settings inline.
+- **On the Settings page** — **Settings → General → Atlas** (available in Desktop and Web).
+
+| Setting | Values | What it changes |
+| --- | --- | --- |
+| Outline turns shown | 25 / 50 / 100 / 200 / 500 | How many turns the outline renders at once. Lower it for very long sessions |
+| Collapse the sidebar after a jump | Only when fullscreen / Always collapse / Never collapse | Whether the right sidebar collapses after you jump to a turn |
+| Default panel tab | Outline / Prompts | Which tab the Atlas panel opens on |
+| Show reply previews | On / Off | Whether each outline entry shows a preview of the assistant reply |
+
+The settings live in the **current profile's configuration** (not in browser storage), so they travel with the profile and can be inspected or reset from **Settings → Configuration editor**. Changes apply immediately; no restart needed.
 
 ---
 
@@ -187,6 +206,7 @@ Remove **DSH Atlas** under **Plugins → Installed**. Removing the plugin does n
 ```bash
 git clone https://github.com/fearlesman/dsh-atlas.git
 cd dsh-atlas
+pnpm install   # installs @deepseek-ai/schemastery, used by the Host settings schema
 ```
 
 There is no build step: the source is the runtime `client.js`. Point **Plugins → Add plugin** at the directory and refresh DSH to see changes.
