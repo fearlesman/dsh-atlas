@@ -1,0 +1,79 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DSH Atlas Plugin Index",
+    "zh": "DSH Atlas 插件索引"
+  },
+  "description": {
+    "en": "Plugins published from the dsh-atlas repository for the DeepSeek Harness plugin market.",
+    "zh": "在 dsh-atlas 仓库发布的插件，可通过 DeepSeek Harness 插件市场安装。"
+  },
+  "metadata": {
+    "categories": {
+      "productivity": {
+        "title": {
+          "en": "Productivity",
+          "zh": "效率工具"
+        }
+      }
+    },
+    "labels": {
+      "ui": {
+        "title": {
+          "en": "User interface",
+          "zh": "界面增强"
+        }
+      },
+      "local-first": {
+        "title": {
+          "en": "Local first",
+          "zh": "本地优先"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-atlas",
+      "title": {
+        "en": "DSH Atlas",
+        "zh": "DSH Atlas"
+      },
+      "description": {
+        "en": "An Ophel Atlas style panel for DeepSeek Harness: a live session outline you can jump from, plus a local prompt library with search, tags, {{variable}} placeholders, and one-click insertion. UI only — no model tools, no uploads.",
+        "zh": "DeepSeek Harness 的 Ophel Atlas 风格面板：实时会话大纲可一键跳转，本地 Prompt 词库支持搜索、标签、{{变量}} 占位符与一键插入。纯界面插件，不新增模型工具，不上传数据。"
+      },
+      "icon": "icon.svg",
+      "author": "fearlesman",
+      "homepage": "https://github.com/fearlesman/dsh-atlas",
+      "repository": {
+        "url": "https://github.com/fearlesman/dsh-atlas"
+      },
+      "metadata": {
+        "category": "productivity",
+        "keywords": [
+          "dsh",
+          "deepseek-harness",
+          "outline",
+          "prompt-library",
+          "chat"
+        ],
+        "labels": [
+          "ui",
+          "local-first"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797052939,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/fearlesman/dsh-atlas",
+            "commit": "9236098a3aafdb7b345219b9ac00bebc90e649d7"
+          }
+        }
+      ]
+    }
+  ]
+}
